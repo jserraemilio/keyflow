@@ -1,7 +1,8 @@
+import { useEffect, useRef } from 'react'
 import { Pause, Play, RotateCcw, Layers, Hand, Keyboard as KeyboardIcon, Undo2 } from 'lucide-react'
 import type { Session } from '../training/engine'
 import type { Preferences } from '../storage'
-import { keyFor, type Key } from '../keyboard/layout'
+import { keyFor } from '../keyboard/layout'
 import { instruction } from '../keyboard/fingers'
 import { lessons } from '../training/lessons'
 
@@ -10,7 +11,7 @@ export function Exercise({
   prefs,
   events,
   focused,
-  inspect,
+  active,
   pause,
   restart,
   focus,
@@ -20,7 +21,7 @@ export function Exercise({
   prefs: Preferences
   events: React.ComponentProps<'textarea'>
   focused: boolean
-  inspect?: Key
+  active: boolean
   pause: () => void
   restart: () => void
   focus: () => void
@@ -29,8 +30,13 @@ export function Exercise({
   const last = s.attempts.at(-1)
   const error = last && last.expected !== last.typed
   const target = keyFor(s.text[s.position])
-  const hint = inspect ?? target
+  const hint = prefs.instruction ? target : undefined
+  const resume = useRef<HTMLButtonElement>(null)
+  const errors = s.attempts.filter((a) => a.position === s.position).length
   const paused = s.phase === 'paused'
+  useEffect(() => {
+    if (paused && active) resume.current?.focus({ preventScroll: true })
+  }, [paused, active])
   return (
     <section className="panel exercise">
       <div className="flex items-center gap-3 justify-between">
@@ -54,12 +60,17 @@ export function Exercise({
           <button
             className="icon"
             aria-label={paused ? 'Continuar' : 'Pausar'}
-            title={paused ? 'Continuar' : 'Pausar (Esc)'}
+            title={paused ? 'Continuar (Intro)' : 'Pausar (Esc)'}
             onClick={pause}
           >
             {paused ? <Play /> : <Pause />}
           </button>
-          <button className="icon" title="Reiniciar" aria-label="Reiniciar" onClick={restart}>
+          <button
+            className="icon"
+            title="Reiniciar (Mayús + Intro)"
+            aria-label="Reiniciar"
+            onClick={restart}
+          >
             <RotateCcw />
           </button>
         </div>
@@ -67,9 +78,24 @@ export function Exercise({
       <div className="practice" onClick={focus}>
         <textarea {...events} tabIndex={paused ? -1 : 0} />
         {paused ? (
-          <button className="primary" onClick={pause}>
+          <button
+            className="primary"
+            aria-label="Continuar"
+            ref={resume}
+            onClick={pause}
+            onKeyDown={(e) => {
+              if (e.nativeEvent.isComposing || e.repeat) {
+                e.preventDefault()
+                return
+              }
+              if (e.key === 'Enter' && e.shiftKey && !e.altKey && !e.metaKey && !e.ctrlKey) {
+                e.preventDefault()
+                restart()
+              }
+            }}
+          >
             <Play />
-            Continuar
+            Continuar <kbd>Intro</kbd>
           </button>
         ) : (
           <div className="prompt" aria-label={s.text}>
@@ -82,7 +108,7 @@ export function Exercise({
                   i === s.position && error ? 'mistake' : '',
                 ].join(' ')}
               >
-                {c === ' ' ? (prefs.spaces ? '·' : '\u00a0') : c}
+                {c === ' ' ? (prefs.spaces ? (i === s.position ? '␣' : '·') : '\u00a0') : c}
               </span>
             ))}
           </div>
@@ -96,14 +122,15 @@ export function Exercise({
             <KeyboardIcon />
             Haz clic en el texto para escribir
           </>
-        ) : error ? (
+        ) : error && prefs.errors ? (
           <span className="error flex gap-2 items-center">
             <Undo2 />
             Has pulsado {last.typed === ' ' ? 'espacio' : last.typed}. Prueba con{' '}
             {target?.legends[0]}
-            {prefs.hints && target ? ' · ' + instruction(target.position).toLowerCase() : ''}
+            {hint ? ' · ' + instruction(hint.position).toLowerCase() : ''}
+            {errors > 1 && <b>× {errors}</b>}
           </span>
-        ) : hint && (prefs.hints || inspect) ? (
+        ) : hint ? (
           <>
             <Hand />
             <span>{instruction(hint.position)}</span>
@@ -112,7 +139,7 @@ export function Exercise({
         ) : s.phase === 'ready' ? (
           'Empieza a escribir cuando quieras'
         ) : (
-          'Sigue a tu ritmo'
+          'Esc para pausar · Mayús + Intro para reiniciar'
         )}
       </div>
     </section>

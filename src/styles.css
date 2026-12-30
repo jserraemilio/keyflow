@@ -709,3 +709,374 @@ dialog .toggle,
     font-size: clamp(10px, 2.95vw, 14px);
   }
 }
+
+/* The board keeps its original aspect ratio. Guides use the spare side margins. */
+.board-area {
+  position: relative;
+}
+.hand-guide {
+  width: 17%;
+  position: absolute;
+  top: 48%;
+  transform: translateY(-50%);
+  overflow: visible;
+}
+.hand-guide.left {
+  right: 106%;
+}
+.hand-guide.right {
+  left: 106%;
+}
+.palm {
+  fill: #202024;
+  stroke: #39393f;
+  stroke-width: 1.6;
+}
+.digit {
+  --base: var(--tint, #aaaab3);
+  fill: color-mix(in srgb, var(--base) 12%, #202025);
+  stroke: color-mix(in srgb, var(--base) 38%, #202025);
+  stroke-width: 1.4;
+  transition:
+    fill 0.16s,
+    stroke 0.16s,
+    translate 0.16s;
+}
+.digit circle {
+  fill: var(--base);
+  stroke: none;
+}
+.recommended {
+  fill: var(--base);
+  stroke: #fff8;
+  translate: 0 -3px;
+}
+.recommended circle {
+  fill: #211914;
+}
+.hands-only {
+  height: clamp(115px, 20vh, 250px);
+  width: 100%;
+  margin-block: 2vh;
+}
+.hands-only .hand-guide {
+  height: 90%;
+  width: auto;
+}
+.hands-only .left {
+  right: 52%;
+}
+.hands-only .right {
+  left: 52%;
+}
+.text-only main {
+  padding-top: 12vh;
+}
+.text-only .practice {
+  min-height: 26vh;
+}
+.text-only footer {
+  margin-top: 4vh;
+}
+.text-only .exercise {
+  padding: 2rem;
+}
+.text-only .prompt {
+  font-size: min(4.5cqw, 7vh, 65px);
+}
+.prompt .space.current {
+  font-size: 1em;
+}
+.hint {
+  min-height: 2rem;
+}
+.hint b {
+  font:
+    500 0.9rem JetBrains,
+    monospace;
+}
+.preferences .toggle {
+  padding: 0.86rem 0;
+  font-size: 0.95rem;
+}
+.preferences > div:first-child span {
+  color: var(--accent);
+  font-size: 0.9rem;
+}
+.presets {
+  display: flex;
+  gap: 0.3rem;
+  background: #111113;
+  padding: 0.3rem;
+  border-radius: 0.75rem;
+  margin-bottom: 0.6rem;
+}
+.presets button {
+  flex: 1;
+  padding: 0.72rem 0.25rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+  border-radius: 0.5rem;
+}
+.presets button[aria-pressed='true'] {
+  color: var(--accent);
+  background: #3a2a21;
+}
+.presets button:hover {
+  color: white;
+}
+.course-row,
+.state-key,
+.drill-states,
+.analysis,
+.result-head,
+.actions,
+.confusion,
+.state-key span {
+  display: flex;
+  align-items: center;
+}
+.course-row {
+  padding: 0.5rem;
+  border-radius: 0.7rem;
+  gap: 0.4rem;
+}
+.course-row.selected {
+  background: #392b24;
+}
+.course-row > button {
+  flex: 1;
+  justify-content: start;
+  padding: 0.7rem 0.2rem;
+  text-align: left;
+  font-size: 0.93rem;
+}
+.course-row button:hover .status {
+  border-color: currentColor;
+}
+.course-row .flex button {
+  padding: 0.27rem;
+}
+.status {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  color: #93939f;
+}
+.status svg,
+.state-key svg {
+  width: 1.03rem;
+  height: 1.03rem;
+}
+.status.pass {
+  color: #85dcb4;
+  background: #22392f;
+}
+.status.tried {
+  color: var(--accent);
+  background: #493327;
+}
+.state-key {
+  gap: 1.2rem;
+  margin: 1.2rem 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+.state-key span {
+  gap: 0.35rem;
+}
+.state-key span:nth-child(2) svg {
+  color: var(--accent);
+}
+.state-key span:last-child svg {
+  color: #85dcb4;
+}
+.results {
+  padding: clamp(1.3rem, 3.8vh, 3rem);
+  outline: none;
+}
+.result-head,
+.analysis {
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+.result-head svg {
+  width: 1.2rem;
+}
+.results h2 {
+  line-height: 1.2;
+}
+.drill-states {
+  gap: 0.6rem;
+}
+.drill-states button {
+  gap: 0.3rem;
+  padding: 0.38rem 0.8rem 0.38rem 0.42rem;
+  border: 1px solid #3a3a41;
+  border-radius: 0.65rem;
+}
+.drill-states button[aria-current],
+.drill-states button:hover {
+  background: #27272c;
+  border-color: #62626c;
+}
+.results .summary {
+  padding: 1.3rem 0;
+  margin: 1.25rem 0;
+}
+.comparison {
+  font-size: 0.9rem;
+  margin-bottom: 1.25rem;
+}
+.analysis {
+  align-items: flex-start;
+}
+.analysis h3 {
+  margin: 0 0 0.8rem;
+  font-size: 0.95rem;
+}
+.analysis > div:last-child {
+  flex-shrink: 0;
+}
+.analysis > div:first-child {
+  flex-shrink: 1;
+}
+.breakdown {
+  display: flex;
+  gap: 0.8rem 1.3rem;
+  flex-wrap: wrap;
+}
+.breakdown > div {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 0.2rem 0.55rem;
+  font-size: 0.94rem;
+  font-variant-numeric: tabular-nums;
+}
+.breakdown kbd {
+  grid-row: span 2;
+  background: #2c2c32;
+  color: #ececef;
+  border-color: #404047;
+}
+.breakdown small {
+  color: var(--muted);
+}
+.breakdown .miss kbd {
+  color: #ff9797;
+  background: #40272b;
+  border-color: #61393e;
+}
+.confusion {
+  gap: 0.6rem;
+  margin: 0.5rem 0;
+  color: var(--muted);
+}
+.confusion kbd:last-of-type {
+  background: #2c2c32;
+  color: #ddd;
+  border-color: #45454d;
+}
+.advice {
+  color: #d2d2d9;
+  border-left: 2px solid var(--accent);
+  padding-left: 1rem;
+  margin: 1.55rem 0;
+}
+.actions {
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.actions.retry .primary {
+  order: 1;
+}
+.actions kbd,
+.practice button kbd {
+  color: inherit;
+  border: 1px solid currentColor;
+  background: transparent;
+  opacity: 0.72;
+  font-size: 0.75rem;
+  padding: 0.12rem 0.35rem;
+  min-width: 1.35rem;
+}
+@media (min-width: 981px) {
+  .board-area:has(.hand-guide):not(.hands-only) {
+    max-width: 65vw;
+  }
+}
+@media (max-width: 980px) {
+  .board-area:has(.hand-guide):not(.hands-only) {
+    padding-top: clamp(75px, 13vw, 132px);
+  }
+  .board-area:not(.hands-only) .hand-guide {
+    top: 0;
+    transform: none;
+    width: clamp(49px, 9vw, 95px);
+  }
+  .board-area:not(.hands-only) .hand-guide.left {
+    right: 52%;
+  }
+  .board-area:not(.hands-only) .hand-guide.right {
+    left: 52%;
+  }
+  .text-only main {
+    padding-top: 6vh;
+  }
+}
+@media (max-width: 730px) {
+  .result-head,
+  .analysis {
+    align-items: start;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .results h2 {
+    font-size: 1.65rem;
+  }
+  .results .summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .text-only .exercise {
+    padding: 0.8rem;
+  }
+  .preferences .toggle {
+    font-size: 0.9rem;
+  }
+  .dialog-content {
+    padding: 1rem;
+  }
+  .state-key {
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .course-row {
+    gap: 0;
+    padding: 0.4rem;
+  }
+  .course-row .flex button {
+    padding: 0.12rem;
+  }
+  .course-row > button {
+    font-size: 0.86rem;
+  }
+  .hint {
+    min-height: 3.1rem;
+  }
+  .lesson {
+    gap: 0.35rem;
+    padding-inline: 0.1rem;
+  }
+  .hint .error {
+    font-size: 0.85rem;
+  }
+  .text-only footer {
+    justify-content: center;
+  }
+}

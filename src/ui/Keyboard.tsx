@@ -36,16 +36,15 @@ type Props = {
   colors: boolean
   pressed: string[]
   feedback?: { code: string; correct: boolean }
-  inspect: (key?: Key) => void
+  details: boolean
 }
-export function Keyboard({ layout, target, colors, pressed, feedback, inspect }: Props) {
+export function Keyboard({ layout, target, colors, pressed, feedback, details }: Props) {
   return (
     <svg
       className="board"
       viewBox={`0 0 ${boardWidth} 376`}
       role="img"
       aria-label="Teclado Silakka54"
-      onMouseLeave={() => inspect()}
     >
       {layout.map((key) => {
         const { position: p, code } = key
@@ -69,10 +68,10 @@ export function Keyboard({ layout, target, colors, pressed, feedback, inspect }:
             data-code={code}
             className={classes}
             transform={`translate(${p.x},${p.y}) rotate(${p.rotation})`}
-            onMouseEnter={() => inspect(key)}
           >
             <title>
-              {key.legends.join(' ')} · {instruction(p)}
+              {key.legends.join(' ')}
+              {details ? ' · ' + instruction(p) : ''}
             </title>
             <rect
               x={-p.width / 2}

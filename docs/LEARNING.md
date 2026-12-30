@@ -17,7 +17,13 @@ The order, repetition counts, left-thumb space assignment and thresholds below a
 | 5 | G H | Reach inward and recover the index anchors. |
 | 6 | Review | Combine the full row in patterns, words and phrases. |
 
-Each lesson has three drills. Two consecutive completed attempts at or above 95% within one lesson earn a permanent completion mark. Repeating a drill counts. A lower score resets that lesson's streak. Restarting an unfinished drill discards the attempt. Change `goal` in `src/training/lessons.ts` to adjust the rule. There is no speed requirement. All lessons remain selectable.
+Each lesson has three drills. A drill starts as **No iniciado**, becomes **Practicado** after a completed attempt below target, and becomes **Superado** once any completed attempt reaches 95% accuracy. Later mistakes never remove a pass. A lesson requires all three individual passes. There is no speed requirement. Restarting an unfinished drill discards the attempt. Change `goal.accuracy` in `src/training/lessons.ts` to adjust the rule.
+
+The suggested route checks the remaining drills in the current lesson and wraps to earlier omissions before moving to the next incomplete lesson. A low score prioritises repeating the drill. The other action allows moving on voluntarily. Completing all 18 drills leads back to the course for review. Every drill remains freely selectable.
+
+## Assistance
+
+**Aprendizaje** maps the current target to the recommended finger on a top-down hand drawing. **Práctica** retains finger colours without naming the next finger or highlighting its key. **Experto** keeps the exercise and error feedback without positional cues. These are starting points, not proficiency grades. Try removing one cue at a time as the row becomes familiar. The application cannot observe actual fingering.
 
 ## Measurement
 
@@ -25,6 +31,6 @@ Each lesson has three drills. Two consecutive completed attempts at or above 95%
 - Accuracy = 100 × correct attempts ÷ evaluated attempts. Before any attempt it is undefined and displayed as a dash. The threshold uses the unrounded score.
 - Active time starts at the first scored input, even an error. It excludes pauses and stops when the last character is correct. The clock uses `performance.now()`. The first interval is absent. Multiple characters committed together share a timestamp.
 - An error leaves the cursor on the same target. Correcting it adds a correct attempt and preserves the earlier error. For example, typing F, F, space, J for a target of F, space, J gives 75% and one space-to-F confusion. In six active seconds this is 6 WPM.
-- The best streak counts consecutive correct characters, including spaces. Error counts group by expected character. Recommendations use the score and current lesson streak.
+- The best streak counts consecutive correct characters, including spaces. Error counts group by expected character. Key accuracy divides correct attempts by all attempts for the same target. Confusion pairs run from expected to typed, ranked by frequency. Recommendations use the current errors. The comparison shows the previous completed attempt on the same exercise when available.
 
 Only committed exercise text is scored. A held key, isolated modifier, Backspace or unfinished dead key should produce no scored character. Finger colours give guidance only. The course uses precomposed Spanish characters and single-code-unit targets. Future courses with other scripts may need grapheme segmentation.

@@ -11,6 +11,7 @@ export function useInput(
   enabled: boolean,
   commit: (text: string) => void,
   onPause: () => void,
+  restart: () => void,
 ) {
   const [pressed, setPressed] = useState<string[]>([])
   const [focused, setFocused] = useState(false)
@@ -65,7 +66,16 @@ export function useInput(
     onKeyDown: (e) => {
       if (!enabled || e.metaKey || ((e.ctrlKey || e.altKey) && !e.getModifierState('AltGraph')))
         return
-      if (e.key === 'Escape' && !composing.current) {
+      if (composing.current || e.nativeEvent.isComposing) return
+      if (e.key === 'Enter' && e.shiftKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault()
+        if (!e.repeat) {
+          setPressed([])
+          restart()
+        }
+        return
+      }
+      if (e.key === 'Escape' && !e.repeat) {
         onPause()
         return
       }
@@ -73,7 +83,7 @@ export function useInput(
         onPause()
         return
       }
-      if (suppress(e) && !composing.current) {
+      if (suppress(e)) {
         e.preventDefault()
         return
       }

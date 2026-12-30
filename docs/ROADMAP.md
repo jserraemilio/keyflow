@@ -3,6 +3,7 @@
 | Version | Status | Focus |
 | --- | --- | --- |
 | 0.1.0 | Implemented | Local trainer, strict input, Silakka54 and home-row lessons |
+| 0.1.1 | Implemented locally | Per-exercise progress, assistance, hands, shortcuts and feedback |
 | 0.2.0 | Planned | Layout editor, keyboard profiles and user configuration |
 | 0.3.0 | Planned | Full beginner to advanced course |
 | 0.4.0 | Planned | Adaptive exercises using timing, accuracy, confusions and history |

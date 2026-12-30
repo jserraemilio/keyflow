@@ -1,6 +1,7 @@
 import Dexie, { type Table } from 'dexie'
 import { layoutId } from './keyboard/layout'
-import { type Progress } from './training/lessons'
+import { advance, rebuild, type Progress } from './training/progress'
+import { presets } from './training/assistance'
 import { metrics, summarize, type CharacterStats } from './training/metrics'
 import { type Session } from './training/engine'
 
@@ -9,8 +10,7 @@ export const defaults = {
   layout: layoutId,
   lesson: 0,
   exercise: 0,
-  hints: true,
-  colors: true,
+  ...presets.Aprendizaje,
   spaces: true,
 }
 export type Preferences = typeof defaults
@@ -34,6 +34,23 @@ class TrainingDB extends Dexie {
       results: '++id,lesson,finished',
       characters: 'character',
     })
+    this.version(2)
+      .stores({ progress: 'lesson' })
+      .upgrade(async (tx) => {
+        const records: Result[] = await tx.table('results').toArray()
+        const progress = tx.table('progress')
+        await progress.clear()
+        await progress.bulkPut(rebuild(records))
+        await tx
+          .table('preferences')
+          .toCollection()
+          .modify((p) => {
+            p.keyboard = true
+            p.instruction = p.hints ?? true
+            p.hands = p.instruction
+            p.errors = true
+          })
+      })
   }
 }
 export const db = new TrainingDB()
@@ -44,12 +61,15 @@ export async function load() {
   ])
   return { prefs: { ...defaults, ...prefs }, progress }
 }
-export async function save(s: Session, progress: Progress) {
+export async function save(s: Session, lesson: number, exercise: number) {
   const characters = summarize(s)
-  const { lesson, exercise } = progress
+  const score = metrics(s, 0)
   await db.transaction('rw', db.results, db.characters, db.progress, async () => {
-    await db.results.add({ ...metrics(s, 0), lesson, exercise, finished: Date.now(), characters })
-    await db.progress.put(progress)
+    await db.results.add({ ...score, lesson, exercise, finished: Date.now(), characters })
+    const previous = await db.progress.get(lesson)
+    await db.progress.put(
+      advance(lesson, exercise, { accuracy: score.accuracy!, wpm: score.wpm }, previous),
+    )
     for (const stats of characters) {
       const total = await db.characters.get(stats.character)
       if (!total) {

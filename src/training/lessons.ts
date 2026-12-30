@@ -1,4 +1,4 @@
-export const goal = { accuracy: 95, consecutive: 2 }
+export const goal = { accuracy: 95 }
 export const home = 'Apoya los dedos en A S D F y J K L Ñ, con los pulgares relajados.'
 export const lessons = [
   {
@@ -52,25 +52,3 @@ export const lessons = [
     ],
   },
 ]
-export interface Progress {
-  lesson: number
-  completed: number
-  streak: number
-  passed: boolean
-  exercise: number
-}
-export function advance(
-  lesson: number,
-  exercise: number,
-  accuracy: number,
-  previous?: Progress,
-): Progress {
-  const streak = accuracy >= goal.accuracy ? (previous?.streak ?? 0) + 1 : 0
-  return {
-    lesson,
-    exercise,
-    streak,
-    completed: (previous?.completed ?? 0) + 1,
-    passed: !!previous?.passed || streak >= goal.consecutive,
-  }
-}

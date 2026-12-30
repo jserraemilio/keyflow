@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1 — Unreleased
+
+- Require 95% on each distinct exercise and preserve passes on retry. Rebuild progress from recorded results during the IndexedDB upgrade.
+- Add three assistance presets, custom switches and an optional mirrored hand guide.
+- Show prior performance on the same drill, individual key accuracy, common confusions and the next pending exercise.
+- Scope shortcuts to the current activity, stabilise pointer feedback and clarify spaces and consecutive mistakes.
+- See the [visual devlog](docs/devlog/v0.1.1.md).
+
 ## 0.1.0
 
 - Published a browser version on [GitHub Pages](https://jserraemilio.github.io/keyflow/) with relative asset paths.

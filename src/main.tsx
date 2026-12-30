@@ -15,13 +15,17 @@ import {
 import { defaults, load, save, db, type Preferences } from './storage'
 import { start, typeText, pause, resume } from './training/engine'
 import { useInput } from './training/input'
-import { advance, goal, lessons, type Progress } from './training/lessons'
+import { lessons } from './training/lessons'
+import { advance, passed, type Score, type Progress } from './training/progress'
+import { level } from './training/assistance'
+import { Results } from './ui/Results'
+import { HandGuide } from './ui/Hands'
 import { metrics, formatTime, percent } from './training/metrics'
-import { keyFor, layout, type Key } from './keyboard/layout'
+import { keyFor, layout } from './keyboard/layout'
 import { fingers, names } from './keyboard/fingers'
 import { Keyboard } from './ui/Keyboard'
 import { Exercise } from './ui/Exercise'
-import { Dialog, LessonList, Settings, Guide, Results, Toggle } from './ui/Dialogs'
+import { Dialog, LessonList, Settings, Guide, Toggle } from './ui/Dialogs'
 import './styles.css'
 
 type Modal = 'Lecciones' | 'Preferencias' | 'Guía de la lección'
@@ -43,7 +47,7 @@ function App({
   const [now, setNow] = useState(performance.now())
   const [modal, setModal] = useState<Modal>()
   const [minimal, setMinimal] = useState(false)
-  const [inspect, setInspect] = useState<Key>()
+  const [previous, setPrevious] = useState<Score>()
   const [feedback, setFeedback] = useState<{ code: string; correct: boolean }>()
   const field = useRef<HTMLTextAreaElement>(null)
   const { lesson, exercise: index } = prefs
@@ -57,7 +61,8 @@ function App({
     () => setSession((s) => (s.phase === 'running' ? pause(s, performance.now()) : s)),
     [],
   )
-  const input = useInput(field, !paused && !complete && !modal, commit, autoPause)
+  const restart = () => choose(lesson, index)
+  const input = useInput(field, !paused && !complete && !modal, commit, autoPause, restart)
   useEffect(() => {
     if (session.phase !== 'running') return
     const timer = setInterval(() => setNow(performance.now()), 200)
@@ -78,7 +83,6 @@ function App({
     update({ lesson, exercise })
     setSession(start(lessons[lesson].drills[exercise]))
     setFeedback(undefined)
-    setInspect(undefined)
     setModal(undefined)
     focus()
   }
@@ -88,34 +92,31 @@ function App({
     if (next === session) return
     setNow(time)
     setSession(next)
-    setInspect(undefined)
     const last = next.attempts.at(-1)!
     setFeedback({ code: keyFor(last.typed)?.code ?? '', correct: last.typed === last.expected })
     if (next.phase === 'completed') {
-      const record = advance(lesson, index, metrics(next, time).accuracy!, stats)
+      const result = metrics(next, time)
+      setPrevious(stats?.drills[index]?.last)
+      const record = advance(lesson, index, { accuracy: result.accuracy!, wpm: result.wpm }, stats)
       setProgress([...progress.filter((p) => p.lesson !== lesson), record])
-      void save(next, record).catch(() => setFailure(true))
+      void save(next, lesson, index).catch(() => setFailure(true))
     }
   }
   function open(name: Modal) {
     autoPause()
     setModal(name)
-    setInspect(undefined)
   }
   function togglePause() {
     setSession(paused ? resume(session, performance.now()) : pause(session, performance.now()))
   }
-  function next() {
-    if (stats && stats.streak >= goal.consecutive && lesson < lessons.length - 1)
-      choose(lesson + 1, 0)
-    else choose(lesson, (index + 1) % current.drills.length)
-  }
-  const restart = () => choose(lesson, index)
   const guide = () => open('Guía de la lección')
-  const target =
-    prefs.hints && !paused && !complete ? keyFor(session.text[session.position]) : undefined
+  const target = !paused && !complete ? keyFor(session.text[session.position]) : undefined
   return (
-    <div className={minimal ? 'minimal' : ''}>
+    <div
+      className={[minimal ? 'minimal' : '', !prefs.keyboard && !complete ? 'text-only' : ''].join(
+        ' ',
+      )}
+    >
       <header>
         <nav className="flex items-center justify-between">
           <div className="flex items-center">
@@ -166,7 +167,7 @@ function App({
                     className={
                       i === lesson
                         ? 'active'
-                        : progress.some((p) => p.lesson === i && p.passed)
+                        : progress.some((p) => p.lesson === i && passed(p))
                           ? 'past'
                           : ''
                     }
@@ -185,7 +186,13 @@ function App({
                 <CircleHelp />
               </button>
             </h1>
-            <p className="secondary">{current.objective}</p>
+            {!complete && (
+              <p className="secondary">
+                {prefs.instruction
+                  ? current.objective
+                  : 'Objetivo · Alcanza un 95 % de precisión a tu ritmo.'}
+              </p>
+            )}
           </div>
           {!complete && (
             <div className="stats">
@@ -216,7 +223,12 @@ function App({
           )}
         </div>
         {complete ? (
-          <Results session={session} progress={stats!} repeat={restart} next={next} />
+          <Results
+            {...{ session, lesson, progress, previous, choose }}
+            exercise={index}
+            active={!modal}
+            review={() => open('Lecciones')}
+          />
         ) : (
           <>
             <Exercise
@@ -224,28 +236,44 @@ function App({
               prefs={prefs}
               events={input.events}
               focused={input.focused}
-              inspect={inspect}
+              active={!modal}
               pause={togglePause}
               restart={restart}
               focus={focus}
               guide={guide}
             />
-            <div className="board-area" onClick={focus}>
-              <Keyboard
-                layout={layout}
-                target={target}
-                colors={prefs.colors}
-                pressed={input.pressed}
-                feedback={feedback}
-                inspect={setInspect}
-              />
-            </div>
+            {(prefs.keyboard || prefs.hands) && (
+              <div
+                className={'board-area ' + (!prefs.keyboard ? 'hands-only' : '')}
+                onClick={focus}
+              >
+                {prefs.hands && (
+                  <HandGuide side="left" target={target?.position} colors={prefs.colors} />
+                )}
+                {prefs.keyboard && (
+                  <Keyboard
+                    layout={layout}
+                    target={prefs.hints ? target : undefined}
+                    colors={prefs.colors}
+                    pressed={input.pressed}
+                    feedback={prefs.errors || feedback?.correct ? feedback : undefined}
+                    details={prefs.instruction}
+                  />
+                )}
+                {prefs.hands && (
+                  <HandGuide side="right" target={target?.position} colors={prefs.colors} />
+                )}
+              </div>
+            )}
             <footer className="secondary">
               <div className="model flex items-center gap-2">
                 <BoardIcon size={19} />
-                Silakka54<span>QWERTY · ES</span>
+                {prefs.keyboard ? 'Silakka54' : 'QWERTY · ES'}
+                <span>
+                  <button onClick={() => open('Preferencias')}>{level(prefs)}</button>
+                </span>
               </div>
-              {prefs.colors && (
+              {(prefs.keyboard || prefs.hands) && prefs.colors && (
                 <div className="legend">
                   {fingers.map((f) => (
                     <span key={f} className={'finger-' + f}>
@@ -255,11 +283,15 @@ function App({
                   ))}
                 </div>
               )}
-              <Toggle
-                label="Guía de dedos"
-                value={prefs.colors}
-                change={() => update({ colors: !prefs.colors })}
-              />
+              {prefs.keyboard ? (
+                <Toggle
+                  label="Colores por dedo"
+                  value={prefs.colors}
+                  change={() => update({ colors: !prefs.colors })}
+                />
+              ) : (
+                <button onClick={() => open('Preferencias')}>Cambiar asistencia</button>
+              )}
             </footer>
           </>
         )}
@@ -276,7 +308,7 @@ function App({
           ) : modal === 'Preferencias' ? (
             <Settings {...{ prefs, update }} />
           ) : (
-            <Guide {...{ prefs, choose }} />
+            <Guide {...{ prefs, progress, choose }} />
           )}
         </Dialog>
       )}

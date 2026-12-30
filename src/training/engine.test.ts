@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { start, typeText, activeTime, pause, resume } from './engine'
 import { metrics, summarize } from './metrics'
-import { advance, lessons } from './lessons'
+import { lessons } from './lessons'
 import { suppress } from './input'
 import { positions } from '../keyboard/geometry'
 import { layout, keyFor } from '../keyboard/layout'
@@ -90,12 +90,4 @@ test('every drill uses only characters introduced so far', () => {
     expect(lesson.drills.length).toBeGreaterThanOrEqual(3)
     for (const drill of lesson.drills) for (const char of drill) expect(allowed).toContain(char)
   }
-})
-test('two consecutive qualifying results unlock a permanent achievement', () => {
-  const first = advance(0, 0, 95)
-  expect(first.passed).toBe(false)
-  expect(advance(0, 1, 94.99, first).streak).toBe(0)
-  const second = advance(0, 1, 100, first)
-  expect(second.passed).toBe(true)
-  expect(advance(0, 2, 80, second).passed).toBe(true)
 })
