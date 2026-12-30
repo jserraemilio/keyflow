@@ -120,7 +120,7 @@ function App({
         <nav className="flex items-center justify-between">
           <div className="flex items-center">
             <div className="brand">
-              <img src="/mark.svg" alt="" />
+              <img src={import.meta.env.BASE_URL + 'mark.svg'} alt="" />
               Keyflow
             </div>
             <button className="library secondary" onClick={() => open('Lecciones')}>
