@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.1 — Unreleased
+## 0.1.1
 
 - Require 95% on each distinct exercise and preserve passes on retry. Rebuild progress from recorded results during the IndexedDB upgrade.
 - Add three assistance presets, custom switches and an optional mirrored hand guide.
